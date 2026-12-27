@@ -1,0 +1,12 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Convertir cada imagen de la cámara sin optimizar es demasiado lento.
+[profile.dev]
+opt-level = 2

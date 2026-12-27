@@ -1,0 +1,10 @@
+[package]
+name = "hand-debug"
+description = "Ventana para ver la detección en vivo"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+eframe = { version = "0.38.1", default-features = false, features = ["default_fonts", "glow"] }
+hand-vision = { path = "../../crates/vision" }

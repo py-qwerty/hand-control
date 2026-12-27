@@ -1,0 +1,18 @@
+[package]
+name = "hand-vision"
+description = "Cámara y detección de manos y ojos en macOS"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+block2 = "0.6.2"
+dispatch2 = "0.3.1"
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png"] }
+objc2 = "0.6.5"
+objc2-av-foundation = "0.3.2"
+objc2-core-foundation = "0.3.2"
+objc2-core-media = "0.3.2"
+objc2-core-video = "0.3.2"
+objc2-foundation = "0.3.2"
+objc2-vision = "0.3.2"
