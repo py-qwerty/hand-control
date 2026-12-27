@@ -25,3 +25,6 @@ rustc-ice-*.txt
 
 # Fotos tomadas desde hand-debug: son privadas
 /capturas/
+
+# Ajustes y calibración personales
+/hand-control.toml

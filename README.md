@@ -5,10 +5,15 @@ para macOS.
 
 ## Estado
 
-Detecta manos y ojos en vivo con la cámara. Todavía no controla el ordenador.
+Mueve el cursor y hace clic con el índice y el pulgar:
 
-- **Manos:** 21 articulaciones por mano, y si es la izquierda o la derecha.
-- **Ojos:** contorno, pupila y apertura de cada uno.
+| Dedos | Qué hace |
+|---|---|
+| Separados | Nada: puedes mover la mano sin mover el cursor |
+| Ligeramente juntos | Mueve el cursor. Aparece un recuadro alrededor de la mano que equivale a toda la pantalla |
+| Tocándose | Clic; si además mueves la mano, arrastra |
+
+También puede detectar los ojos (contorno, pupila y apertura), aún sin usarlos.
 
 La detección usa Apple Vision, incluido en macOS: no descarga modelos ni envía
 imágenes a ningún sitio.
@@ -19,9 +24,16 @@ imágenes a ningún sitio.
 cargo run -p hand-debug
 ```
 
-Abre una ventana con la cámara y los puntos detectados. La primera vez, macOS
-pide permiso para usar la cámara. **Guardar foto** deja la imagen en
-`capturas/`, que git ignora, para estudiar los casos que fallen:
+1. La primera vez, macOS pide permiso para usar la cámara.
+2. Pulsa **Calibrar** y sigue los tres pasos. El resultado se guarda en
+   `hand-control.toml`, que git ignora.
+3. Practica con la pantalla en miniatura, que no toca tu ratón.
+4. Marca **Controlar el ratón de verdad**. Necesita el permiso de Accesibilidad.
+   Para pararlo, separa los dedos, desmarca la casilla o pulsa Esc con la ventana
+   delante.
+
+**Guardar foto** deja la imagen en `capturas/`, que git ignora, para estudiar los
+casos que fallen:
 
 ```bash
 cargo run -p hand-vision --example detect_photo -- capturas/*.png
@@ -31,5 +43,7 @@ cargo run -p hand-vision --example detect_photo -- capturas/*.png
 
 | Carpeta | Qué contiene |
 |---|---|
-| `crates/vision` | Cámara, detección de manos y detección de ojos. Sin interfaz |
-| `apps/hand-debug` | Ventana para ver y probar la detección |
+| `crates/vision` | Cámara, detección de manos y detección de ojos |
+| `crates/gesture` | Medida de la pinza, fases, calibración y ajustes |
+| `crates/mouse` | Movimiento y clic del ratón del sistema |
+| `apps/hand-debug` | Ventana para ver, calibrar y probar |

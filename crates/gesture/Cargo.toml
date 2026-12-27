@@ -1,0 +1,11 @@
+[package]
+name = "hand-gesture"
+description = "Gesto de pinza, calibración y ajustes"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+hand-vision = { version = "0.1.0", path = "../vision" }
+serde = { version = "1.0.230", features = ["derive"] }
+toml = "1.2.3"

@@ -12,7 +12,10 @@ use objc2::{AnyThread, DefinedClass, define_class, msg_send};
 use objc2_av_foundation::*;
 use objc2_core_media::CMSampleBuffer;
 use objc2_core_video::{kCVPixelBufferPixelFormatTypeKey, kCVPixelFormatType_32BGRA};
-use objc2_foundation::{NSDictionary, NSNumber, NSObject, NSObjectProtocol, NSString};
+use objc2_foundation::{
+    NSActivityOptions, NSDictionary, NSNumber, NSObject, NSObjectProtocol, NSProcessInfo,
+    NSQualityOfService, NSString, NSThread, ns_string,
+};
 
 use crate::Frame;
 
@@ -83,12 +86,16 @@ pub struct Camera {
     session: Retained<AVCaptureSession>,
     // La salida no retiene a su delegado.
     _receiver: Retained<FrameReceiver>,
+    activity: Retained<ProtocolObject<dyn NSObjectProtocol>>,
     slot: Arc<Slot>,
 }
 
 impl Camera {
     /// Abre la cámara predeterminada a 1280×720. Si hace falta, espera a que el
     /// usuario responda al aviso de permiso: no llamar desde el hilo principal.
+    ///
+    /// Da prioridad alta al hilo que la abre, que debe ser el que procesa las
+    /// imágenes, y evita que macOS frene la app cuando no está delante.
     pub fn open() -> Result<Self, CameraError> {
         // SAFETY: llamadas a AVFoundation con argumentos válidos, en un solo hilo.
         unsafe {
@@ -131,9 +138,15 @@ impl Camera {
                 connection.setVideoMirrored(false);
             }
             session.startRunning();
+            NSThread::currentThread().setQualityOfService(NSQualityOfService::UserInteractive);
+            let activity = NSProcessInfo::processInfo().beginActivityWithOptions_reason(
+                NSActivityOptions::UserInitiated | NSActivityOptions::LatencyCritical,
+                ns_string!("Seguimiento de la mano en vivo"),
+            );
             Ok(Self {
                 session,
                 _receiver: receiver,
+                activity,
                 slot,
             })
         }
@@ -158,8 +171,11 @@ impl Camera {
 
 impl Drop for Camera {
     fn drop(&mut self) {
-        // SAFETY: la sesión sigue viva.
-        unsafe { self.session.stopRunning() };
+        // SAFETY: la sesión sigue viva y la actividad solo se termina aquí.
+        unsafe {
+            self.session.stopRunning();
+            NSProcessInfo::processInfo().endActivity(&self.activity);
+        }
     }
 }
 
